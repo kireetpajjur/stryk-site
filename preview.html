@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stryk - iPhone Preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #1a1a2e;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(255, 59, 48, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 50%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .header h1 {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .header h1 span {
+      color: #FF3B30;
+    }
+
+    .header p {
+      color: #9A9AAF;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    /* iPhone 15 Pro frame */
+    .iphone-frame {
+      position: relative;
+      width: 393px;
+      height: 852px;
+      border-radius: 55px;
+      background: #1c1c1e;
+      padding: 12px;
+      box-shadow:
+        0 0 0 2px #3a3a3c,
+        0 0 0 4px #1c1c1e,
+        0 0 0 5px #555,
+        0 20px 60px rgba(0, 0, 0, 0.5),
+        0 0 80px rgba(255, 59, 48, 0.06);
+    }
+
+    /* Side buttons */
+    .iphone-frame::before {
+      content: '';
+      position: absolute;
+      left: -3px;
+      top: 170px;
+      width: 3px;
+      height: 32px;
+      background: #555;
+      border-radius: 2px 0 0 2px;
+      box-shadow:
+        0 40px 0 #555,
+        0 -50px 0 #555;
+    }
+
+    .iphone-frame::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 200px;
+      width: 3px;
+      height: 70px;
+      background: #555;
+      border-radius: 0 2px 2px 0;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 44px;
+      overflow: hidden;
+      background: #0A0A0F;
+      position: relative;
+    }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 126px;
+      height: 37px;
+      background: #000;
+      border-radius: 20px;
+      z-index: 100;
+    }
+
+    /* Status bar */
+    .status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 32px 8px;
+      z-index: 99;
+      pointer-events: none;
+    }
+
+    .status-bar .time {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .status-bar .icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-bar .icons svg {
+      width: 16px;
+      height: 16px;
+      fill: #fff;
+    }
+
+    .status-bar .icons .battery {
+      width: 27px;
+      height: 12px;
+    }
+
+    /* App content iframe */
+    .app-content {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 44px;
+    }
+
+    /* Fallback content when server not running */
+    .fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .fallback .app-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #FF3B30, #CC2F26);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(255, 59, 48, 0.3);
+    }
+
+    .fallback h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .fallback .tagline {
+      color: #9A9AAF;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    .fallback .instructions {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .fallback .instructions h3 {
+      font-size: 13px;
+      color: #9A9AAF;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .fallback .instructions .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    .fallback .instructions .step .num {
+      width: 24px;
+      height: 24px;
+      background: #FF3B30;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .fallback .instructions code {
+      background: rgba(255, 59, 48, 0.15);
+      color: #FF6B60;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+    }
+
+    /* Controls bar */
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .controls button {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ccc;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .controls button:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .controls .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FF3B30;
+      transition: background 0.3s;
+    }
+
+    .controls .status-dot.connected {
+      background: #34C759;
+    }
+
+    .controls .status-text {
+      color: #9A9AAF;
+      font-size: 12px;
+    }
+
+    /* Device selector */
+    .device-select {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ccc;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .device-select option {
+      background: #1c1c1e;
+      color: #fff;
+    }
+
+    /* URL input */
+    .url-input {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      width: 220px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .url-input:focus {
+      border-color: #FF3B30;
+    }
+
+    /* Scale for fitting on screen */
+    .phone-container {
+      transform-origin: top center;
+    }
+
+    @media (max-height: 980px) {
+      .phone-container {
+        transform: scale(0.85);
+        margin-top: -40px;
+        margin-bottom: -80px;
+      }
+    }
+
+    @media (max-height: 820px) {
+      .phone-container {
+        transform: scale(0.72);
+        margin-top: -70px;
+        margin-bottom: -140px;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .phone-container {
+        transform: scale(0.6);
+        margin-top: -100px;
+        margin-bottom: -200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <h1><span>STRYK</span> Preview</h1>
+      <p>iPhone 15 Pro &mdash; 393 &times; 852</p>
+    </div>
+
+    <div class="phone-container">
+      <div class="iphone-frame">
+        <div class="screen">
+          <div class="dynamic-island"></div>
+          <div class="status-bar">
+            <span class="time" id="statusTime">9:41</span>
+            <div class="icons">
+              <svg viewBox="0 0 16 16"><path d="M1 11.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5zm4-3a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5zm4-3a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5zm4-3a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 0 1H13.5a.5.5 0 0 1-.5-.5z"/><path d="M1.5 12h2v.5h-2zm4-3h2v.5h-2zm4-3h2v.5h-2zm4-3h.5v.5H13.5z"/></svg>
+              <svg viewBox="0 0 16 16"><path d="M15.384 6.115a.485.485 0 0 0-.047-.736A12.44 12.44 0 0 0 8 3C5.874 3 3.878 3.654 2.182 4.823a.485.485 0 0 0-.048.736l.138.138a.5.5 0 0 0 .654.054A11.44 11.44 0 0 1 8 4a11.44 11.44 0 0 1 5.074 1.751.5.5 0 0 0 .654-.054zM13.008 8.32a.49.49 0 0 0-.037-.746A8.89 8.89 0 0 0 8 5.5a8.89 8.89 0 0 0-4.97 2.074.49.49 0 0 0-.037.746l.162.162a.5.5 0 0 0 .668.043A7.89 7.89 0 0 1 8 6.5a7.89 7.89 0 0 1 4.177 1.525.5.5 0 0 0 .668-.043zM10.586 10.55a.49.49 0 0 0-.033-.76A5.34 5.34 0 0 0 8 9a5.34 5.34 0 0 0-2.553.79.49.49 0 0 0-.033.76l.164.164a.5.5 0 0 0 .67.036A4.34 4.34 0 0 1 8 10a4.34 4.34 0 0 1 1.752.75.5.5 0 0 0 .67-.036zM8 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
+              <svg class="battery" viewBox="0 0 27 12"><rect x="0.5" y="0.5" width="23" height="11" rx="2.5" stroke="#fff" stroke-opacity="0.35" fill="none"/><rect x="2" y="2" width="19" height="7" rx="1" fill="#fff"/><path d="M25 4v3.5a1.5 1.5 0 0 0 0-3.5z" fill="#fff" fill-opacity="0.4"/></svg>
+            </div>
+          </div>
+          <div id="fallbackContent" class="fallback">
+            <div class="app-icon">S</div>
+            <h2>Stryk</h2>
+            <p class="tagline">Boxing Intelligence</p>
+            <div class="instructions">
+              <h3>To preview live</h3>
+              <div class="step">
+                <span class="num">1</span>
+                <span>Run <code>npx expo start --web</code></span>
+              </div>
+              <div class="step">
+                <span class="num">2</span>
+                <span>Click <strong>Connect</strong> below</span>
+              </div>
+              <div class="step">
+                <span class="num">3</span>
+                <span>Default: <code>localhost:8081</code></span>
+              </div>
+            </div>
+          </div>
+          <iframe id="appFrame" class="app-content" style="display:none;" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-text" id="statusText">Disconnected</span>
+      <input class="url-input" id="urlInput" type="text" value="http://localhost:8081" placeholder="Dev server URL" />
+      <button onclick="connectToServer()">Connect</button>
+      <button onclick="refreshApp()">Reload</button>
+      <select class="device-select" id="deviceSelect" onchange="changeDevice()">
+        <option value="393,852,55,44,126">iPhone 15 Pro</option>
+        <option value="430,932,55,44,126">iPhone 15 Pro Max</option>
+        <option value="375,812,47,40,120">iPhone 13 mini</option>
+        <option value="390,844,47,44,126">iPhone 14</option>
+        <option value="320,568,30,10,0">iPhone SE</option>
+      </select>
+    </div>
+  </div>
+
+  <script>
+    // Update status bar time
+    function updateTime() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes().toString().padStart(2, '0');
+      document.getElementById('statusTime').textContent = `${h}:${m}`;
+    }
+    updateTime();
+    setInterval(updateTime, 30000);
+
+    // Connect to dev server
+    function connectToServer() {
+      const url = document.getElementById('urlInput').value.trim();
+      const frame = document.getElementById('appFrame');
+      const fallback = document.getElementById('fallbackContent');
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+
+      frame.src = url;
+      frame.style.display = 'block';
+      fallback.style.display = 'none';
+      dot.classList.add('connected');
+      text.textContent = 'Connected';
+
+      frame.onerror = () => {
+        frame.style.display = 'none';
+        fallback.style.display = 'flex';
+        dot.classList.remove('connected');
+        text.textContent = 'Connection failed';
+      };
+    }
+
+    // Reload app
+    function refreshApp() {
+      const frame = document.getElementById('appFrame');
+      if (frame.src) {
+        frame.src = frame.src;
+      }
+    }
+
+    // Change device
+    function changeDevice() {
+      const select = document.getElementById('deviceSelect');
+      const [w, h, frameRadius, screenRadius, islandWidth] = select.value.split(',').map(Number);
+      const phone = document.querySelector('.iphone-frame');
+      const screen = document.querySelector('.screen');
+      const island = document.querySelector('.dynamic-island');
+      const headerP = document.querySelector('.header p');
+
+      phone.style.width = w + 'px';
+      phone.style.height = h + 'px';
+      phone.style.borderRadius = frameRadius + 'px';
+      screen.style.borderRadius = screenRadius + 'px';
+
+      const iframe = document.getElementById('appFrame');
+      iframe.style.borderRadius = screenRadius + 'px';
+
+      if (islandWidth === 0) {
+        island.style.display = 'none';
+      } else {
+        island.style.display = 'block';
+        island.style.width = islandWidth + 'px';
+      }
+
+      headerP.textContent = select.options[select.selectedIndex].text + ' \u2014 ' + w + ' \u00d7 ' + h;
+    }
+
+    // Auto-connect on load if server is likely running
+    window.addEventListener('load', () => {
+      fetch('http://localhost:8081', { mode: 'no-cors', signal: AbortSignal.timeout(2000) })
+        .then(() => connectToServer())
+        .catch(() => {});
+    });
+  </script>
+</body>
+</html>
